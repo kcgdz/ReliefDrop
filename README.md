@@ -6,7 +6,7 @@
 
 **Turn an image into a layered 3D logo, keychain, stamp or photo relief — in your browser.**
 
-PNG · JPG · WebP · SVG → STL · GLB · OBJ · PNG
+PNG · JPG · WebP · SVG → STL · 3MF · GLB · OBJ · PNG
 
 Free and open source. No account. No build step. Image processing on your device.
 
@@ -28,7 +28,10 @@ Built by **[kcgdz](https://github.com/kcgdz)**.
 - **Stamp preset:** mirrored artwork, flat raised layers and a backing plate, with a 60 mm export size.
 - **Editable geometry:** adjust depth, layer heights, edge bevels, smoothing and backing plates.
 - **Interactive preview:** rotate, pan, zoom, inspect wireframes and try material finishes.
-- **Export options:** binary STL, color GLB, OBJ and preview PNG.
+- **Export options:** binary STL, assembled multicolor 3MF, color GLB, OBJ and preview PNG.
+- **Circular plates:** artwork-aware outlines and optional integrated keyring tabs.
+- **Recessed wall mount:** rear screw-head cavity and retaining slot with dimensional checks.
+- **Flat inlays:** flush recessed colors, a positive solid core and Normal or Mirror rear artwork. See [printing enhancements](PRINTING-ENHANCEMENTS.md).
 - **English and Turkish:** English by default, with a manual switch and saved preference.
 - **Light and dark themes:** light by default, with a saved preference; responsive layout, drag-and-drop and clipboard image input.
 
@@ -43,7 +46,7 @@ python -m http.server 8080
 Open **http://localhost:8080** in a modern browser with WebGL enabled.
 
 1. Choose an image, drop it on the page or paste it with **Ctrl+V**.
-2. Choose **Logo** for flat artwork or **Relief** for photographs.
+2. Choose **Logo — Raised**, **Logo — Flat Inlay**, or **Relief — Photo**.
 3. Optionally apply **Keychain** or **Stamp**. Presets replace geometry settings and reset per-layer height offsets.
 4. Adjust the layers and dimensions, then download your model.
 
@@ -94,8 +97,12 @@ After pushing these files to GitHub, open **Settings → Pages**, choose **Deplo
 
 Bug reports, example artwork and focused improvements are welcome. For geometry bugs, include the input image when you have permission to share it, browser version, mode, settings and a screenshot or exported model.
 
-Useful next steps include explicit translation keys, more languages, multi-part 3MF export, geometry validation and accessible keyboard controls.
+Useful next steps include explicit translation keys, more languages, additional geometry validation and accessible keyboard controls.
 
 ## License
 
 Released under the [MIT License](LICENSE). Third-party dependencies retain their own licenses.
+
+## Geometry tests
+
+The app remains a static site without a build step. Tests require Node.js 22+, Python 3 and development-only Three.js matching the browser import map. Run `npm ci` then `npm test`. Generated test exports are in `tests/output/` (ignored by Git). Fixtures are synthetic; no private deployment data or third-party logo is included.
