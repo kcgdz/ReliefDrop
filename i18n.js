@@ -1,5 +1,8 @@
 // Text-node translation keeps controls and their event listeners intact.
 const pairs = [
+['Gömme duvar askısı','Recessed wall mount'],
+['Kenar pahı','Edge bevel'],
+['Daire','Circle'],
 ['Geliştiren','Built by'],
 ['Görsellerin cihazında kalır','Your images stay on your device'],
 ['Görseli kaldır','Remove image'],['Başlamak için bir görsel ekle','Add an image to get started'],

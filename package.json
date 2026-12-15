@@ -1,0 +1,10 @@
+{
+  "name": "reliefdrop",
+  "private": true,
+  "scripts": {
+    "test": "node --experimental-loader ./tests/three-loader.mjs tests/keyhole-test.mjs && node --experimental-loader ./tests/three-loader.mjs tests/inlay-test.mjs && python3 tests/validate-3mf.py"
+  },
+  "devDependencies": {
+    "three": "0.160.0"
+  }
+}

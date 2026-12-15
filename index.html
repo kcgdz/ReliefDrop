@@ -15,9 +15,6 @@
     if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
   } catch (_) { /* Storage may be unavailable for local files. */ }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="i18n.js" defer></script>
 <script type="importmap">
 {
@@ -193,7 +190,16 @@
   .toast i { width: 8px; height: 8px; border-radius: 50%; background: #12b76a; }
   .toast.err i { background: var(--danger); }
 
-  body[data-mode="relief"] .only-logo, body[data-mode="logo"] .only-relief { display: none !important; }
+  body[data-mode="relief"] .only-logo, body:not([data-mode="relief"]) .only-relief,
+  body:not([data-mode="inlay"]) .only-inlay,
+  body[data-mode="inlay"] .raised-only,
+  body[data-mode="inlay"] #modeSeg + .hint,
+  body[data-mode="inlay"] .layer input[type="range"],
+  body[data-mode="inlay"] .layer .ex { display: none !important; }
+  #modeSeg { flex-wrap: wrap; }
+  .only-inlay input[type="number"] { width:100%; }
+  #inlayStatus { color: #d34d4d; }
+
   body[data-plate="none"] .plate-opts { display: none; }
 
   @media (max-width: 860px) {
@@ -254,12 +260,15 @@
 <button class="chip" data-preset="keychain" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 8 8m-3-3 3-3m-6 0 3-3"/></svg><span>Anahtarlık</span></button>
 <button class="chip" data-preset="stamp" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 20h14M4 15h16v3H4zM8 15l2-5V6a2 2 0 0 1 4 0v4l2 5"/></svg><span>Kaşe</span></button></div>
         <label class="switch"><span>Askı deliği</span><input type="checkbox" id="keyring"></label>
-        <label class="switch"><span>Kaşe için aynala</span><input type="checkbox" id="mirror"></label>
+        <label class="switch only-logo raised-only"><span>Gömme duvar askısı</span><input type="checkbox" id="wallMount"></label>
+        <p class="hint" id="wallMountStatus" role="status" hidden></p>
+        <label class="switch raised-only"><span>Kaşe için aynala</span><input type="checkbox" id="mirror"></label>
         <p class="hint">Hazır ayarlar mevcut görsele uygulanır; ölçüleri dışa aktarmadan önce kontrol edin.</p>
       </section><section class="section"><h2>Dönüşüm modu</h2>
         <div class="seg" id="modeSeg">
-          <button data-v="logo">Logo · Katmanlı</button>
-          <button data-v="relief">Rölyef · Fotoğraf</button>
+          <button data-v="logo">Logo — Raised</button>
+          <button data-v="relief">Relief — Photo</button>
+          <button data-v="inlay">Logo — Flat Inlay</button>
         </div>
         <p class="hint only-logo">Renkleri ayırır, her rengi ayrı bir katı katman olarak yükseltir. Logo, ikon, yazı ve çizimler için.</p>
         <p class="hint only-relief">Parlaklığı yüksekliğe çevirir. Fotoğraf, doku, kabartma ve litofan için.</p>
@@ -310,15 +319,15 @@
 
       <section class="section only-logo">
         <h2>Geometri</h2>
-        <div class="field">
+        <div class="field raised-only">
           <div class="field-head"><span>Kalınlık</span><output for="depth"></output></div>
           <input type="range" id="depth" min="0.1" max="3" step="0.05">
         </div>
-        <div class="field">
+        <div class="field raised-only">
           <div class="field-head"><span>Katman kademesi</span><output for="step"></output></div>
           <input type="range" id="step" min="0" max="1.2" step="0.05">
         </div>
-        <div class="field">
+        <div class="field raised-only">
           <div class="field-head"><span>Kenar pahı</span><output for="bevel"></output></div>
           <input type="range" id="bevel" min="0" max="0.25" step="0.005">
         </div>
@@ -328,10 +337,11 @@
             <button data-v="none">Yok</button>
             <button data-v="silhouette">Silüet</button>
             <button data-v="rect">Dikdörtgen</button>
+            <button data-v="circle">Daire</button>
           </div>
         </div>
         <div class="plate-opts">
-          <div class="field">
+          <div class="field raised-only">
             <div class="field-head"><span>Plaka kalınlığı</span><output for="plateDepth"></output></div>
             <input type="range" id="plateDepth" min="0.05" max="1.5" step="0.05">
           </div>
@@ -341,6 +351,22 @@
           </div>
           <div class="color-row"><span>Plaka rengi</span><input type="color" id="plateColor"></div>
         </div>
+      </section>
+
+      <section class="section only-inlay">
+        <h2>Flat multicolor inlay</h2>
+        <div class="field"><label for="totalThickness">Total object thickness (mm)</label><input id="totalThickness" type="number" min="0.01" step="0.1" value="3"></div>
+        <div class="field"><label for="frontDepth">Front inlay depth (mm)</label><input id="frontDepth" type="number" min="0.01" step="0.1" value="1"></div>
+        <label class="switch"><span>Double-sided</span><input id="doubleSided" type="checkbox"></label>
+        <div id="rearControls" hidden>
+          <div class="field"><label for="rearOrientation">Rear orientation</label><select id="rearOrientation"><option value="normal">Normal — readable on both faces</option><option value="mirror">Mirror — aligned through thickness</option></select></div>
+          <div class="field"><label for="rearDepth">Rear inlay depth (mm)</label><input id="rearDepth" type="number" min="0.01" step="0.1" value="1"></div>
+        </div>
+        <div class="field"><label for="inlayBevel">Bevel (mm)</label><input id="inlayBevel" type="number" value="0" disabled></div>
+        <p class="hint">Bevel is fixed at zero for flush, gap-free inlays. Backing shape, margin and color are above. Dimensions here are millimeters.</p>
+        <p>Remaining solid core: <output id="coreThickness">2.0 mm</output></p>
+        <p id="inlayStatus" role="alert" hidden></p>
+        <p class="hint">Flat inlay preserves segmented pixels with shared color boundaries. Smoothing, simplification, noise-area and individual height controls apply to Raised mode. Use resolution and edge cleanup to adjust inlay detail.</p>
       </section>
 
       <section class="section only-relief">
@@ -400,6 +426,7 @@
         <button class="btn primary" id="exSTL" title="3D yazıcı için">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>STL
         </button>
+        <button class="btn" id="ex3MF" title="3D yazıcı için">3MF</button>
         <button class="btn" id="exGLB" title="Web, AR, Blender — renkli">GLB</button>
         <button class="btn" id="exOBJ" title="Genel 3D programları">OBJ</button>
         <button class="btn" id="exPNG" title="Görüntüyü kaydet">PNG</button>
@@ -413,6 +440,7 @@
     <div class="stage-badge"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="3" width="14" height="10" rx="2"/><path d="M7 17h6m-3-4v4"/></svg><span>Görsellerin cihazında kalır</span></div>
     <div class="float toolbar" role="toolbar" aria-label="Görünüm">
       <button data-view="front">Ön</button>
+      <button data-view="rear">Rear</button>
       <button data-view="iso">İzometrik</button>
       <button data-view="side">Yan</button>
       <button data-view="top">Üst</button>
@@ -439,13 +467,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+import { ThreeMFExporter } from './3MFExporter.js';
+import { createFlatInlay, validateSettings } from './FlatInlay.js';
+import { circlePlate } from './CirclePlate.js';
+import { keyholeGeometry, MIN_KEYHOLE_DEPTH_MM } from './KeyholeMount.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = (id) => document.getElementById(id);
 const WORLD = 10; // longest side of the source image in scene units
 
 const S = {
-  mode: 'logo', keyring: false, mirror: false,
+  totalThickness: 3, frontDepth: 1, doubleSided: false, rearOrientation: 'normal', rearDepth: 1, inlayBevel: 0,
+  mode: 'logo', keyring: false, mirror: false, wallMount: false,
   colors: 0, resolution: 512, smooth: 1, simplify: 0.3, minArea: 20, removeBg: true, cleanup: true,
   depth: 0.8, step: 0.2, bevel: 0.035,
   plate: 'none', plateDepth: 0.3, plateMargin: 0.35, plateColor: '#e9ecf2',
@@ -1047,6 +1080,11 @@ function plateShapes() {
   if (A.plateCache && A.plateCache.key === key) return A.plateCache.shapes;
   const mpx = S.plateMargin / A.scale;
   let shapes = [];
+  if (S.plate === 'circle') {
+    shapes = circlePlate(vis, mpx, A.scale, S.keyring);
+    A.plateCache = { key, shapes };
+    return shapes;
+  }
   if (S.plate === 'rect') {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const L of vis) for (const s of L.shapes) {
@@ -1131,6 +1169,36 @@ function addExtrusion(shapes, depth, z0, color, id, name) {
   model.add(mesh);
 }
 
+let wallMountError = '';
+
+let inlayError = '';
+function buildInlay() {
+  inlayError = '';
+  if (!A) throw new Error('Analyze an image first.');
+  if (S.plate === 'none') throw new Error('Flat inlay requires a backing plate.');
+  const result = createFlatInlay(A, plateShapes(), S);
+  const mm = result.pixelMM / A.scale;
+  for (const part of result.parts) {
+    part.geometry.scale(1/mm, 1/mm, 1/mm);
+    const mesh = new THREE.Mesh(part.geometry, makeMat(part.color));
+    mesh.name = part.name; mesh.userData.id=part.id;
+    mesh.castShadow=mesh.receiveShadow=true;
+    model.add(mesh);
+  }
+}
+function updateInlayControls() {
+  $('rearControls').hidden = !S.doubleSided;
+  const core = S.totalThickness-S.frontDepth-(S.doubleSided?S.rearDepth:0);
+  $('coreThickness').textContent = Number.isFinite(core)?core.toFixed(2)+' mm':'Invalid';
+  let error='';
+  try { validateSettings(S); } catch(e) { error=e.message; }
+  $('inlayStatus').textContent=error;
+  $('inlayStatus').hidden=!error;
+}
+for(const key of ['totalThickness','frontDepth','rearDepth']) $(key).addEventListener('input',()=>{ S[key]=Number.parseFloat($(key).value); updateInlayControls(); scheduleBuild(); });
+$('doubleSided').addEventListener('change',()=>{S.doubleSided=$('doubleSided').checked;updateInlayControls();scheduleBuild();});
+$('rearOrientation').addEventListener('change',()=>{S.rearOrientation=$('rearOrientation').value;scheduleBuild();});
+
 function buildLogo() {
   if (!A) return;
   const cx = A.w / 2, cy = A.h / 2, sc = A.scale;
@@ -1146,7 +1214,47 @@ function buildLogo() {
     addExtrusion(mk(L.shapes), depth, 0, L.color, L.id, `Katman_${i + 1}`);
   });
   if (S.plate !== 'none' && vis.length) {
-    addExtrusion(mk(plateShapes()), S.plateDepth, -S.plateDepth, S.plateColor, 'plate', 'Plaka');
+    const shapes = mk(plateShapes());
+
+    if (S.wallMount) {
+      const bounds = new THREE.Box3();
+
+      for (const m of model.children) {
+        m.geometry.computeBoundingBox();
+        bounds.union(m.geometry.boundingBox);
+      }
+
+      for (const shape of shapes) {
+        for (const p of shape.extractPoints(64).shape) {
+          bounds.expandByPoint(new THREE.Vector3(p.x, p.y, 0));
+        }
+      }
+
+      const size = bounds.getSize(new THREE.Vector3());
+      const scale = S.printSize / Math.max(size.x, size.y, 1e-6);
+
+      if (shapes.length !== 1)
+        throw new Error('Wall mount requires a single backing plate');
+
+      let geo;
+
+      try {
+        geo = keyholeGeometry(shapes[0], S.plateDepth, scale);
+      } catch (err) {
+        wallMountError = err.message;
+        addExtrusion(shapes, S.plateDepth, -S.plateDepth,
+          S.plateColor, 'plate', 'Plaka');
+        return;
+      }
+      const mesh = new THREE.Mesh(geo, makeMat(S.plateColor));
+
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.userData.id = 'plate';
+      mesh.name = 'Plaka';
+      model.add(mesh);
+    } else {
+      addExtrusion(shapes, S.plateDepth, -S.plateDepth, S.plateColor, 'plate', 'Plaka');
+    }
   }
 }
 
@@ -1217,10 +1325,12 @@ function buildRelief() {
 }
 
 function build() {
+  wallMountError = '';
+  if (S.mode === 'inlay') { inlayError=''; updateInlayControls(); }
   if (!source) return;
   clearModel();
-  if (S.mode === 'logo') buildLogo(); else buildRelief();
-  if (S.mirror) for (const mesh of model.children) {
+  if (S.mode === 'inlay') buildInlay(); else if (S.mode === 'logo') buildLogo(); else buildRelief();
+  if (S.mirror && S.mode !== 'inlay') for (const mesh of model.children) {
     mesh.geometry.scale(-1, 1, 1);
     // Reflection reverses winding. Swap each triangle to retain outward faces.
     const g = mesh.geometry, idx = g.index;
@@ -1251,12 +1361,24 @@ function setBusy(on, text) {
 }
 
 function safeBuild() {
-  try { build(); } catch (e) { console.error(e); toast('Model oluşturulamadı: ' + e.message, true); }
+  try {
+    build();
+  } catch (e) {
+    modelBox = null;
+    if (S.mode === 'inlay') { inlayError=e.message; clearModel(); $('stats').textContent='Invalid inlay geometry'; $('inlayStatus').textContent=inlayError; $('inlayStatus').hidden=false; }
+    if (S.wallMount) wallMountError = e.message;
+    console.error(e);
+    toast('Model oluşturulamadı: ' + e.message, true);
+  } finally {
+    const status = $('wallMountStatus');
+    status.textContent = wallMountError;
+    status.hidden = !S.wallMount || !wallMountError;
+  }
 }
 
 function runAnalyze() {
   if (!source) return;
-  if (S.mode !== 'logo') { setBusy(true, 'Rölyef oluşturuluyor…'); setTimeout(() => { safeBuild(); setBusy(false); }, 30); return; }
+  if (S.mode === 'relief') { setBusy(true, 'Rölyef oluşturuluyor…'); setTimeout(() => { safeBuild(); setBusy(false); }, 30); return; }
   setBusy(true, 'Renkler ve konturlar analiz ediliyor…');
   setTimeout(() => {
     if (!source) { setBusy(false); return; }
@@ -1267,7 +1389,7 @@ function runAnalyze() {
       A.src = source;
       renderLayers();
       drawSeg();
-      build();
+      safeBuild();
     } catch (e) {
       console.error(e);
       toast(e.message || 'Analiz başarısız', true);
@@ -1428,14 +1550,26 @@ function bindSeg(id, key, cb) {
   return sync;
 }
 
-bindSwitch('keyring', () => { if(S.keyring) { S.plate='rect'; document.body.dataset.plate='rect'; document.querySelectorAll('#plateSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='rect'))); } scheduleBuild(); });
+bindSwitch('keyring', () => { if(S.keyring) { S.wallMount=false; $('wallMount').checked=false; } if(S.keyring && S.plate !== 'circle') { S.plate='rect'; document.body.dataset.plate='rect'; document.querySelectorAll('#plateSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='rect'))); } scheduleBuild(); });
+bindSwitch('wallMount', () => {
+  if (S.wallMount) {
+    S.keyring = false;
+    $('keyring').checked = false;
+    if (S.plate !== 'rect' && S.plate !== 'circle') {
+      S.plate = 'rect';
+      document.body.dataset.plate = 'rect';
+      document.querySelectorAll('#plateSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'rect')));
+    }
+  }
+  scheduleBuild();
+});
 bindSwitch('mirror', scheduleBuild);
 document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => {
   const type=button.dataset.preset;
   document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  Object.assign(S, { mode:'logo', keyring:type==='keychain', mirror:type==='stamp', plate:type==='custom'?'none':'rect', printSize:type==='keychain'?50:type==='stamp'?60:100, depth:type==='stamp'?0.35:0.4, step:0, bevel:0, plateDepth:0.6, plateMargin:0.5 });
+  Object.assign(S, { mode:'logo', wallMount:false, keyring:type==='keychain', mirror:type==='stamp', plate:type==='custom'?'none':'rect', printSize:type==='keychain'?50:type==='stamp'?60:100, depth:type==='stamp'?0.35:0.4, step:0, bevel:0, plateDepth:0.6, plateMargin:0.5 });
   if(A) A.layers.forEach(L => L.extra=0);
-  for(const key of ['keyring','mirror']) $(key).checked=S[key];
+  for(const key of ['keyring','mirror','wallMount']) $(key).checked=S[key];
   for(const key of ['printSize','depth','step','bevel','plateDepth','plateMargin']) $(key).value=S[key];
   document.body.dataset.mode=S.mode; document.body.dataset.plate=S.plate;
   for(const [id,key] of [['modeSeg','mode'],['plateSeg','plate']]) document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S[key])));
@@ -1461,7 +1595,7 @@ bindRange('step', fmtMM, scheduleBuild);
 bindRange('bevel', fmtMM, scheduleBuild);
 bindRange('plateDepth', fmtMM, scheduleBuild);
 bindRange('plateMargin', fmtMM, scheduleBuild);
-bindSeg('plateSeg', 'plate', () => { if(S.plate !== 'rect') { S.keyring=false; $('keyring').checked=false; } document.body.dataset.plate = S.plate; scheduleBuild(); });
+bindSeg('plateSeg', 'plate', () => { if(S.plate !== 'rect' && S.plate !== 'circle') { S.wallMount=false; $('wallMount').checked=false; S.keyring=false; $('keyring').checked=false; } document.body.dataset.plate = S.plate; scheduleBuild(); });
 $('plateColor').value = S.plateColor;
 $('plateColor').addEventListener('input', (e) => {
   S.plateColor = e.target.value;
@@ -1478,9 +1612,16 @@ bindSwitch('reliefColor', scheduleBuild);
 
 // mode
 bindSeg('modeSeg', 'mode', () => {
+  if (S.mode !== 'logo') {
+    S.wallMount = false;
+    $('wallMount').checked = false;
+    $('wallMountStatus').hidden = true;
+  }
+  if (S.mode === 'inlay' && S.plate === 'none') { S.plate='rect'; document.body.dataset.plate='rect'; document.querySelectorAll('#plateSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==='rect'))); }
   document.body.dataset.mode = S.mode;
+  updateInlayControls();
   needFit = true;
-  if (S.mode === 'logo' && !A) runAnalyze();
+  if (S.mode !== 'relief' && !A) runAnalyze();
   else if (S.mode === 'relief') runAnalyze();
   else { renderLayers(); drawSeg(); scheduleBuild(); }
 });
@@ -1509,12 +1650,13 @@ function applyMaterial(fromPreset) {
 $('printSize').value = S.printSize;
 $('printSize').addEventListener('input', (e) => {
   const v = parseFloat(e.target.value);
-  if (v > 0) { S.printSize = v; refreshOutputs(); updateStats(); }
+  if (v > 0) { S.printSize = v; if (S.wallMount || S.mode === 'inlay') scheduleBuild(); else { refreshOutputs(); updateStats(); } }
 });
 
 // viewport toolbar
 const VIEWS = {
   front: new THREE.Vector3(0, 0, 1),
+  rear: new THREE.Vector3(0, 0, -1),
   iso: new THREE.Vector3(0.55, 0.3, 1),
   side: new THREE.Vector3(1, 0.12, 0.25),
   top: new THREE.Vector3(0, 1, 0.3),
@@ -1546,7 +1688,7 @@ function updateStats() {
   let tris = 0;
   model.children.forEach((m) => { tris += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
   const s = modelBox.getSize(new THREE.Vector3()).multiplyScalar(mmPerUnit());
-  const parts = S.mode === 'logo' ? `<b>${model.children.length}</b> parça · ` : '';
+  const parts = S.mode !== 'relief' ? `<b>${model.children.length}</b> parça · ` : '';
   $('stats').innerHTML = `${parts}<b>${Math.round(tris).toLocaleString('tr-TR')}</b> üçgen · <b>${s.x.toFixed(0)} × ${s.y.toFixed(0)} × ${s.z.toFixed(1)}</b> mm`;
 }
 
@@ -1604,9 +1746,37 @@ function exportRoot(unitsPerMM) {
 }
 
 function guardExport() {
+  if (S.mode === 'inlay') { cancelAnimationFrame(buildFrame); safeBuild(); if(inlayError) {toast(inlayError,true);return false;} }
+  if (S.wallMount) {
+    cancelAnimationFrame(buildFrame);
+    safeBuild();
+
+    if (wallMountError) {
+      toast(wallMountError, true);
+      return false;
+    }
+
+    if (!model.children.some(m => m.userData.id === 'plate')) {
+      toast('Wall mount requires a backing plate', true);
+      return false;
+    }
+  }
+
   if (!modelBox || !model.children.length) { toast('Dışa aktarılacak model yok', true); return false; }
   return true;
 }
+
+$('ex3MF').addEventListener('click', () => {
+  if (!guardExport()) return;
+  try {
+    const data = new ThreeMFExporter().parse(exportRoot(1));
+    download(new Blob([data], { type: 'model/3mf' }), baseName() + '.3mf');
+    toast('3MF indirildi (renkli)');
+  } catch (err) {
+    console.error(err);
+    toast('3MF oluşturulamadı', true);
+  }
+});
 
 $('exSTL').addEventListener('click', () => {
   if (!guardExport()) return;
@@ -1646,7 +1816,7 @@ function toast(msg, err = false) {
 
 // optional deep link: index.html?src=gorsel.png&mode=relief
 const params = new URLSearchParams(location.search);
-if (params.get('mode') === 'relief') document.querySelector('#modeSeg [data-v="relief"]').click();
+if (['relief','inlay'].includes(params.get('mode'))) document.querySelector('#modeSeg [data-v="'+params.get('mode')+'"]').click();
 if (params.get('src')) {
   const url = params.get('src');
   fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
